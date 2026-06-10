@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>打地鼠遊戲</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-image: url('bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: white; /* 白色文字 */
+            font-family: 'Courier New', Courier, monospace; /* 像素風 */
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(6, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 5px;
+        }
+        .hole {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+        .mole {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            bottom: 0;
+            transition: bottom 0.3s;
+            object-fit: contain;
+            cursor: pointer;
+        }
+        #score, #timer {
+            font-size: 24px;
+            margin: 10px;
+        }
+        #gameOver {
+            display: none;
+            text-align: center;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 20px;
+            background-color: #00aaff;
+            border: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div id="score">得分: 0</div>
+    <div id="timer">剩餘時間: 30</div>
+    <div class="grid">
+        <!-- 產生 18 個洞 (6x3) -->
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+        <div class="hole"></div>
+    </div>
+    <div id="gameOver">
+        <h2>遊戲結束</h2>
+        <p>得分: <span id="finalScore">0</span></p>
+        <button onclick="startGame()">重新開始</button>
+    </div>
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let moleInterval;
+        let countdownInterval;
+
+        function startGame() {
+            score = 0;
+            timeLeft = 30;
+            document.getElementById('score').innerText = `得分: ${score}`;
+            document.getElementById('timer').innerText = `剩餘時間: ${timeLeft}`;
+            document.getElementById('gameOver').style.display = 'none';
+
+            const holes = document.querySelectorAll('.hole');
+            holes.forEach(hole => hole.innerHTML = ''); // 清空洞
+
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = `剩餘時間: ${timeLeft}`;
+                if (timeLeft <= 0) {
+                    gameOver();
+                }
+            }, 1000);
+
+            moleInterval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * 18);
+                holes.forEach((hole, index) => {
+                    hole.innerHTML = index === randomIndex ? '<img class="mole" src="Diglett.png" onclick="hitMole(this)">' : '';
+                });
+            }, 500);
+        }
+        
+        function hitMole(mole) {
+            score++;
+            document.getElementById('score').innerText = `得分: ${score}`;
+            mole.parentElement.innerHTML = ''; // 打到 Diglett 後移除
+        }
+
+        function gameOver() {
+            clearInterval(moleInterval);
+            clearInterval(countdownInterval);
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('gameOver').style.display = 'block';
+        }
+
+        // 開始遊戲
+        startGame();
+    </script>
+</body>
+</html>
